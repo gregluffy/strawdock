@@ -10,6 +10,10 @@
 monitor="$1"
 [[ -z $monitor ]] && monitor=$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')
 
+# The name can come from IPC and ends up inside a dispatch expression below:
+# accept only an output Hyprland actually has.
+hyprctl monitors -j | jq -e --arg mon "$monitor" 'any(.[]; .name == $mon)' >/dev/null || exit 1
+
 target=$(jq -rn \
   --arg mon "$monitor" \
   --argjson monitors "$(hyprctl monitors -j)" \

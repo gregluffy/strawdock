@@ -203,7 +203,8 @@ PanelWindow {
     || popupMode !== "" || dragKey !== "" || (s.autoHide === "smart" && !overlapped)
 
   property real hideOffset: revealed ? 0 : thickness + margin + 2
-  Behavior on hideOffset { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+  // Shows in 200ms, hides a little faster, as the shell's motion asks.
+  Behavior on hideOffset { NumberAnimation { duration: Style.duration(win.revealed ? 200 : 140); easing.type: Easing.OutCubic } }
 
   Timer {
     id: leaveTimer
@@ -301,7 +302,7 @@ PanelWindow {
         ? Border.localOrSurfaceSpec("popups", "border", Color.popups.border, Color.popups.border, Math.max(1, Style.space(1)))
         : Border.none()
       opacity: win.hideOffset > win.thickness ? 0 : 1
-      Behavior on opacity { NumberAnimation { duration: 160 } }
+      Behavior on opacity { NumberAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic } }
 
       MouseArea {
         anchors.fill: parent
@@ -360,6 +361,7 @@ PanelWindow {
       borderSpec: Border.localOrSurfaceSpec("tooltip", "border", Color.tooltip.border, Color.tooltip.border, 1)
 
       Text {
+        textFormat: Text.PlainText
         id: tipText
         anchors.centerIn: parent
         color: Color.tooltip.text
@@ -530,6 +532,7 @@ PanelWindow {
         : (menuRow.selected ? Style.selectedFill : (rowMouse.containsMouse ? Style.hoverFill : "transparent"))
     }
     Text {
+      textFormat: Text.PlainText
       id: rowGlyph
       anchors.left: parent.left
       anchors.leftMargin: Style.space(10)
@@ -541,6 +544,7 @@ PanelWindow {
       font.pixelSize: Style.font.icon
     }
     Text {
+      textFormat: Text.PlainText
       id: rowLabel
       anchors.left: rowGlyph.right
       anchors.leftMargin: menuRow.glyph ? Style.space(8) : 0
@@ -555,6 +559,7 @@ PanelWindow {
       font.bold: menuRow.emphasized
     }
     Text {
+      textFormat: Text.PlainText
       id: rowHint
       anchors.right: parent.right
       anchors.rightMargin: Style.space(10)
@@ -580,6 +585,7 @@ PanelWindow {
     default property alias control: holder.data
     spacing: Style.space(12)
     Text {
+      textFormat: Text.PlainText
       width: parent.labelW
       anchors.verticalCenter: parent.verticalCenter
       // Long labels wrap instead of running into the control.
@@ -694,6 +700,7 @@ PanelWindow {
                 radius: Style.cornerRadius
                 color: card.isActive ? Color.accent : Util.alpha(Color.popups.text, 0.14)
                 Text {
+                  textFormat: Text.PlainText
                   id: wsText
                   anchors.centerIn: parent
                   text: card.modelData.workspaceId < 0 ? "S" : card.modelData.workspaceName
@@ -705,6 +712,7 @@ PanelWindow {
               }
 
               Text {
+                textFormat: Text.PlainText
                 width: parent.width - wsBadge.width - parent.spacing
                 anchors.verticalCenter: wsBadge.verticalCenter
                 text: card.modelData.title
@@ -744,6 +752,7 @@ PanelWindow {
               border.width: 1
               border.color: Util.alpha(Color.popups.text, 0.2)
               Text {
+                textFormat: Text.PlainText
                 anchors.centerIn: parent
                 text: "󰅖"
                 color: Color.popups.text
@@ -1005,6 +1014,7 @@ PanelWindow {
         }
 
         Text {
+          textFormat: Text.PlainText
           id: versionText
           anchors.bottom: parent.bottom
           x: Style.space(10)
@@ -1255,6 +1265,7 @@ PanelWindow {
                   border.width: 1
                   border.color: selected ? Color.accent : Style.normalBorderColor
                   Text {
+                    textFormat: Text.PlainText
                     id: chipText
                     anchors.centerIn: parent
                     text: win.dock.monitorLabel(chip.name) + (chip.here ? " •" : "")
@@ -1297,6 +1308,7 @@ PanelWindow {
                   width: parent.width
                   spacing: Style.space(8)
                   Text {
+                    textFormat: Text.PlainText
                     id: outputText
                     width: Style.space(70)
                     anchors.verticalCenter: parent.verticalCenter

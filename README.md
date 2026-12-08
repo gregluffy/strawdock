@@ -106,6 +106,15 @@ omarchy-shell shell rescanPlugins && omarchy plugin enable straw.dock
 
 Update to the latest version with `omarchy plugin update straw.dock`.
 
+Omarchy 4.6 and later ship a dock of their own (`omarchy.dock`). Turn it off
+so the two don't sit on top of each other:
+
+```
+omarchy dock visibility off
+```
+
+`omarchy dock visibility first-app` brings it back if you remove straw.dock.
+
 ### Requirements
 
 Omarchy with the Quickshell-based shell. The dock also uses `hyprctl` and

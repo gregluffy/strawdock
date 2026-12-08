@@ -21,21 +21,22 @@ Item {
 
   // Smoothed zoom factor from the dock's magnification curve.
   property real zoom: host ? host.magnifyFor(index, kind) : 1
-  Behavior on zoom { SmoothedAnimation { duration: 90; velocity: -1 } }
+  Behavior on zoom { SmoothedAnimation { duration: Style.duration(90); velocity: -1 } }
 
   readonly property real size: host ? host.tileBase * zoom : 0
   width: isSeparator ? (host && host.vertical ? host.tileBase : host.sepLen) : size
   height: isSeparator ? (host && host.vertical ? host.sepLen : host.tileBase) : size
   z: dragging ? 10 : 0
 
-  // Bounce while launching or demanding attention.
+  // Bounce while launching or demanding attention. With animations off it
+  // holds still rather than looping through zero-length steps.
   property real bounce: 0
   readonly property bool bouncing: app !== null && (app.launching || app.urgent)
   SequentialAnimation {
-    running: tile.bouncing
+    running: tile.bouncing && !Style.reduceMotion
     loops: Animation.Infinite
-    NumberAnimation { target: tile; property: "bounce"; to: host ? host.iconSize * 0.32 : 12; duration: 280; easing.type: Easing.OutQuad }
-    NumberAnimation { target: tile; property: "bounce"; to: 0; duration: 280; easing.type: Easing.InQuad }
+    NumberAnimation { target: tile; property: "bounce"; to: host ? host.iconSize * 0.32 : 12; duration: Style.duration(280); easing.type: Easing.OutCubic }
+    NumberAnimation { target: tile; property: "bounce"; to: 0; duration: Style.duration(280); easing.type: Easing.InOutSine }
     PauseAnimation { duration: tile.app && tile.app.urgent ? 700 : 120 }
     onRunningChanged: if (!running) tile.bounce = 0
   }
@@ -65,7 +66,7 @@ Item {
       color: "transparent"
       border.width: tile.dragging ? Math.max(1, Style.space(2)) : 0
       border.color: Color.accent
-      Behavior on color { ColorAnimation { duration: 120 } }
+      Behavior on color { ColorAnimation { duration: Style.duration(120) } }
     }
 
     // Hover: a line in the theme's border color on the icon's outer edge
@@ -77,7 +78,7 @@ Item {
       readonly property real thick: Math.max(2, Style.space(2))
       readonly property real full: (vert ? tile.height : tile.width) * (mouse.pressed ? 0.8 : 0.55)
       property real len: active ? full : 0
-      Behavior on len { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+      Behavior on len { NumberAnimation { duration: Style.duration(200); easing.type: Easing.OutCubic } }
       visible: len > 0.5
       width: vert ? thick : len
       height: vert ? len : thick
@@ -143,6 +144,7 @@ Item {
     }
 
     Text {
+      textFormat: Text.PlainText
       visible: tile.kind === "app" && face.useGlyph
       anchors.centerIn: parent
       text: tile.app ? tile.app.glyph : ""
@@ -150,10 +152,11 @@ Item {
       opacity: face.dim
       font.family: Style.font.family
       font.pixelSize: tile.host ? Math.round(tile.host.iconSize * 0.72 * tile.zoom) : 24
-      Behavior on color { ColorAnimation { duration: 120 } }
+      Behavior on color { ColorAnimation { duration: Style.duration(120) } }
     }
 
     Text {
+      textFormat: Text.PlainText
       visible: tile.kind === "launcher" || tile.kind === "newworkspace" || tile.kind === "session"
       anchors.centerIn: parent
       text: tile.kind === "launcher" ? "󰀻" : (tile.kind === "session" ? String.fromCodePoint(0xF0425) : "󰐕")  // md-power
@@ -189,8 +192,8 @@ Item {
         height: tile.host && tile.host.vertical ? longSide : dots.dot
         radius: dots.dot / 2
         color: dots.tint
-        Behavior on width { NumberAnimation { duration: 150 } }
-        Behavior on height { NumberAnimation { duration: 150 } }
+        Behavior on width { NumberAnimation { duration: Style.duration(150); easing.type: Easing.OutCubic } }
+        Behavior on height { NumberAnimation { duration: Style.duration(150); easing.type: Easing.OutCubic } }
       }
     }
   }
